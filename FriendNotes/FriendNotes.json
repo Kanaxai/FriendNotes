@@ -1,0 +1,12 @@
+{
+  "Author": "Kanaxai",
+  "Name": "FriendNotes",
+  "Punchline": "Add private notes to players in your Friends List.",
+  "Description": "Was this your raid buddy, crafting supplier, or the person who spent an hour jumping around Limsa with you? Add private, locally stored notes to your FFXIV friends so you never have to wonder again. Use /friendnotes to open the plugin.",
+  "ApplicableVersion": "any",
+  "Tags": [
+    "friends",
+    "notes",
+    "social"
+  ]
+}

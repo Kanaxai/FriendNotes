@@ -4,9 +4,9 @@ using Dalamud.Plugin;
 using System.IO;
 using Dalamud.Interface.Windowing;
 using Dalamud.Plugin.Services;
-using SamplePlugin.Windows;
+using FriendNotes.Windows;
 
-namespace SamplePlugin;
+namespace FriendNotes;
 
 public sealed class Plugin : IDalamudPlugin
 {
@@ -18,11 +18,16 @@ public sealed class Plugin : IDalamudPlugin
     [PluginService] internal static IDataManager DataManager { get; private set; } = null!;
     [PluginService] internal static IPluginLog Log { get; private set; } = null!;
 
-    private const string CommandName = "/pmycommand";
+    private const string CommandName = "/friendnotes";
 
+    private static readonly string[] CommandNames =
+    [
+        "/friendnotes",
+        "/fnotes"
+    ];
     public Configuration Configuration { get; init; }
 
-    public readonly WindowSystem WindowSystem = new("SamplePlugin");
+    public readonly WindowSystem WindowSystem = new("FriendNotes");
     private ConfigWindow ConfigWindow { get; init; }
     private MainWindow MainWindow { get; init; }
 
@@ -39,10 +44,13 @@ public sealed class Plugin : IDalamudPlugin
         WindowSystem.AddWindow(ConfigWindow);
         WindowSystem.AddWindow(MainWindow);
 
-        CommandManager.AddHandler(CommandName, new CommandInfo(OnCommand)
+        foreach (var command in CommandNames)
         {
-            HelpMessage = "A useful message to display in /xlhelp"
-        });
+            CommandManager.AddHandler(command, new CommandInfo(OnCommand)
+            {
+                HelpMessage = "Open the FriendNotes window."
+            });
+        }
 
         // Tell the UI system that we want our windows to be drawn through the window system
         PluginInterface.UiBuilder.Draw += WindowSystem.Draw;
@@ -56,7 +64,7 @@ public sealed class Plugin : IDalamudPlugin
 
         // Add a simple message to the log with level set to information
         // Use /xllog to open the log window in-game
-        // Example Output: 00:57:54.959 | INF | [SamplePlugin] ===A cool log message from Sample Plugin===
+        // Example Output: 00:57:54.959 | INF | [FriendNotes] ===A cool log message from Sample Plugin===
         Log.Information($"===A cool log message from {PluginInterface.Manifest.Name}===");
     }
 
@@ -71,8 +79,11 @@ public sealed class Plugin : IDalamudPlugin
 
         ConfigWindow.Dispose();
         MainWindow.Dispose();
+        foreach (var command in CommandNames)
+        {
+            CommandManager.RemoveHandler(command);
+        }
 
-        CommandManager.RemoveHandler(CommandName);
     }
 
     private void OnCommand(string command, string args)

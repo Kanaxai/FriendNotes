@@ -1,7 +1,7 @@
 ﻿using Dalamud.Configuration;
 using System;
 
-namespace SamplePlugin;
+namespace FriendNotes;
 
 [Serializable]
 public class Configuration : IPluginConfiguration
